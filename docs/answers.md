@@ -60,9 +60,7 @@ yourself; do not treat it as the cause.
 ```
 printf '#!/bin/sh\nn=$(cat count 2>/dev/null || echo 0)\necho $((n + 1)) > count\n[ $((n %% 2)) -eq 0 ]\n' > job.sh
 chmod +x job.sh
-FOO=1 whynot record -o good.json -- ./job.sh
-whynot record -o bad.json -- ./job.sh
-whynot explain --yes good.json bad.json
+whynot cron --yes --timeout 4s -- ./job.sh
 ```
 
 ```
@@ -73,9 +71,7 @@ or changes something each time it runs.
 **What it means:** the command passed and failed in the same setup, so the
 setup is not what decides the result. It is random, or it changes something
 each time it runs. In the example, `job.sh` writes a counter to a file, so it
-passes every other run. `FOO=1` on the first recording gives the two recordings
-one difference to test; with the same value on both, whynot finds nothing to
-test and gives the "nothing whynot can test is different" answer below.
+passes every other run.
 
 **What to try next:** make the command repeatable and record again: fix the
 input or the seed, start from a fresh temporary folder, remove the file it
