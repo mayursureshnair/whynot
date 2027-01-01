@@ -2,7 +2,7 @@ package main
 
 import "fmt"
 
-const commandWords = "cron ci ssh sudo record explain env diff summary list clean completion version help"
+const commandWords = "cron ci ssh sudo record explain env diff summary list show clean completion version help"
 const runWords = "--yes --list --json --input --timeout --max-runs"
 
 var completions = map[string]string{
@@ -22,6 +22,7 @@ var completions = map[string]string{
       env) words="-o --help" ;;
       clean) words="--older-than --help" ;;
       summary) words="--setup --exit --clue-file --help" ;;
+      show) words="--help" ;;
       diff|list) words="--json --help" ;;
       completion) words="bash zsh fish" ;;
       help) words="` + commandWords + `" ;;
@@ -48,6 +49,7 @@ _whynot() {
       env) words_=(-o --help) ;;
       clean) words_=(--older-than --help) ;;
       summary) words_=(--setup --exit --clue-file --help) ;;
+      show) words_=(--help) ;;
       diff|list) words_=(--json --help) ;;
       completion) words_=(bash zsh fish) ;;
       help) words_=(` + commandWords + `) ;;

@@ -6,6 +6,7 @@ a minor version may change how commands behave.
 ## Unreleased
 
 ### Added
+- `whynot show NAME` prints one saved recording without running its command (#115).
 - `whynot clean --older-than 7d` deletes only old recordings and keeps newer and
   damaged ones (by @anubrat1606, #77).
 - When the log offers no clue, `whynot summary` explains exit 137 (SIGKILL)
