@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"sync"
 	"testing"
@@ -476,6 +477,37 @@ func TestBashClue(t *testing.T) {
 		if (c.want == "") != (got == "") || !strings.Contains(got, c.want) {
 			t.Errorf("%v %q, %q: got %q", c.argv, c.script, c.output, got)
 		}
+	}
+}
+
+func TestColorOutput(t *testing.T) {
+	t.Parallel()
+	b := newBox(t)
+	run := func(s side) string {
+		t.Helper()
+		out, code := b.whynot(s, "cron", "--yes", "--", "true")
+		if code != 0 || !strings.Contains(out, "It works") {
+			t.Fatalf("exit %d: %q", code, out)
+		}
+		return out
+	}
+
+	// Match only codes ending in m. The progress line uses ESC[K.
+	color := regexp.MustCompile(`\x1b\[[0-9;]*m`)
+	tty := run(side{tty: true})
+	plain := run(side{tty: true, env: []string{"NO_COLOR=1"}})
+	pipe := run(side{})
+	if !color.MatchString(tty) {
+		t.Errorf("expected color in a terminal: %q", tty)
+	}
+	if color.MatchString(plain) {
+		t.Errorf("unexpected color with NO_COLOR=1: %q", plain)
+	}
+	if color.MatchString(pipe) {
+		t.Errorf("unexpected color in a pipe: %q", pipe)
+	}
+	if stripped := color.ReplaceAllString(tty, ""); stripped != plain {
+		t.Errorf("NO_COLOR changed the output: got %q, want %q", plain, stripped)
 	}
 }
 
